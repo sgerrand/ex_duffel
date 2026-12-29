@@ -141,9 +141,10 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-credo-${{ steps.setup-beam.outputs.elixir-version }}-${{ steps.setup-beam.outputs.otp-version }}-
 
-      - name: Install dependencies
-        if: steps.cache-deps.outputs.cache-hit != 'true'
-        run: mix deps.get
+      # Run this even on a cache hit. --check-locked fails if mix.lock is out of
+      # date. A plain `mix deps.get` can rewrite the file instead.
+      - name: Fetch dependencies and check that mix.lock is up to date
+        run: mix deps.get --check-locked
 
       - name: Run Credo
         run: mix credo --strict
