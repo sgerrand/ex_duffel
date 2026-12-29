@@ -19,6 +19,17 @@ jobs:
     runs-on: ubuntu-latest
     name: Publish to Hex
     steps:
+      # Immutable releases lock the tag, so the code cannot change after this.
+      - name: Check that the tag has a published release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag || github.event.release.tag_name }}
+        run: |
+          if ! gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --silent; then
+            echo "::error::Could not find a published release for tag $TAG"
+            exit 1
+          fi
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
