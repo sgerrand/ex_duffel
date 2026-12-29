@@ -4,6 +4,12 @@ on:
   release:
     types:
       - published
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag of an existing release to publish, such as v0.1.3
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -16,6 +22,17 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          ref: refs/tags/${{ inputs.tag || github.event.release.tag_name }}
+
+      - name: Check that the tag matches the version in mix.exs
+        env:
+          TAG: ${{ inputs.tag || github.event.release.tag_name }}
+        run: |
+          version="$(sed -nE 's/^ *@version "([^"]+)".*/\1/p' mix.exs)"
+          if [ "$TAG" != "v$version" ]; then
+            echo "::error::Tag $TAG does not match version $version in mix.exs"
+            exit 1
+          fi
 
       - name: Set up Elixir
         uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124 # v1.24.1
