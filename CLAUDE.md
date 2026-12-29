@@ -75,3 +75,5 @@ Conventional Commits (`type(scope): subject`). Never add `Co-Authored-By` or any
 ## Releases
 
 release-please handles releases. Never bump `@version` in `mix.exs`, add a `CHANGELOG.md` entry, or change the version in `README.md` by hand: a `chore(main): release ...` PR does all three, and the README version sits between the `x-release-please` markers. The commit type sets the bump — `feat:` a minor one, `fix:` and `perf:` a patch — and types like `docs:`, `refactor:`, `test:`, `ci:` and `chore:` release nothing.
+
+Publishing a GitHub release runs `publish.yml`, which publishes the package to Hex. If that run fails, fix the cause and run it again by hand: `gh workflow run publish.yml -f tag=v0.1.3`. This works at any time, while GitHub only re-runs a failed run for about a month. It also leaves the release alone, which matters because releases here are immutable.
