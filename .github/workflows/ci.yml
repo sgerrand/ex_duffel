@@ -146,6 +146,9 @@ jobs:
       - name: Fetch dependencies and check that mix.lock is up to date
         run: mix deps.get --check-locked
 
+      - name: Check for retired packages and security advisories
+        run: mix hex.audit
+
       - name: Run Credo
         run: mix credo --strict
 
